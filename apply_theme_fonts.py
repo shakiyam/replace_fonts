@@ -47,7 +47,7 @@ CODE_FONTS_TO_REPLACE = ("Courier New",)
 def log_font_action(
     theme_font: ThemeFont,
     font_script: FontScript,
-    current_font: str,
+    current_font: str | None,
     new_font: str | None,
     logger: Logger,
     element_text: str | None = None,
@@ -94,7 +94,7 @@ def replace_font_element(
 
 
 def replace_properties_fonts(
-    properties: CT_TextCharacterProperties,
+    properties: _Element,
     theme_font: ThemeFont,
     preserve_code_fonts: bool,
     logger: Logger,

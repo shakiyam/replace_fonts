@@ -44,6 +44,12 @@ def _get_font_scheme(pptx_path: Path) -> etree._Element:
     raise ValueError(msg)
 
 
+def _find_required(parent: etree._Element, path: str) -> etree._Element:
+    element = parent.find(path)
+    assert element is not None, f"{path} not found"
+    return element
+
+
 def test_load_valid() -> None:
     """Test that a valid TOML policy file is loaded correctly."""
     policy = load_font_policy(POLICY_PATH)
@@ -120,12 +126,24 @@ def test_update_theme_fonts(workspace: tuple[Path, Path]) -> None:
     pptx_path = work_dir / SAMPLE_PPTX
 
     scheme = _get_font_scheme(pptx_path)
-    major = scheme.find(f"{{{A_NS}}}majorFont")
-    minor = scheme.find(f"{{{A_NS}}}minorFont")
-    assert major.find(f"{{{A_NS}}}latin").get("typeface") == ORIGINAL_THEME.major_latin
-    assert major.find(f"{{{A_NS}}}ea").get("typeface") == ORIGINAL_THEME.major_ea
-    assert minor.find(f"{{{A_NS}}}latin").get("typeface") == ORIGINAL_THEME.minor_latin
-    assert minor.find(f"{{{A_NS}}}ea").get("typeface") == ORIGINAL_THEME.minor_ea
+    major = _find_required(scheme, f"{{{A_NS}}}majorFont")
+    minor = _find_required(scheme, f"{{{A_NS}}}minorFont")
+    assert (
+        _find_required(major, f"{{{A_NS}}}latin").get("typeface")
+        == ORIGINAL_THEME.major_latin
+    )
+    assert (
+        _find_required(major, f"{{{A_NS}}}ea").get("typeface")
+        == ORIGINAL_THEME.major_ea
+    )
+    assert (
+        _find_required(minor, f"{{{A_NS}}}latin").get("typeface")
+        == ORIGINAL_THEME.minor_latin
+    )
+    assert (
+        _find_required(minor, f"{{{A_NS}}}ea").get("typeface")
+        == ORIGINAL_THEME.minor_ea
+    )
 
     prs = Presentation(str(pptx_path))
     log_path = pptx_path.with_suffix(".log")
@@ -134,17 +152,29 @@ def test_update_theme_fonts(workspace: tuple[Path, Path]) -> None:
     prs.save(str(pptx_path))
 
     scheme = _get_font_scheme(pptx_path)
-    major = scheme.find(f"{{{A_NS}}}majorFont")
-    minor = scheme.find(f"{{{A_NS}}}minorFont")
-    assert major.find(f"{{{A_NS}}}latin").get("typeface") == EXPECTED_POLICY.major_latin
-    assert major.find(f"{{{A_NS}}}ea").get("typeface") == EXPECTED_POLICY.major_ea
-    assert minor.find(f"{{{A_NS}}}latin").get("typeface") == EXPECTED_POLICY.minor_latin
-    assert minor.find(f"{{{A_NS}}}ea").get("typeface") == EXPECTED_POLICY.minor_ea
+    major = _find_required(scheme, f"{{{A_NS}}}majorFont")
+    minor = _find_required(scheme, f"{{{A_NS}}}minorFont")
+    assert (
+        _find_required(major, f"{{{A_NS}}}latin").get("typeface")
+        == EXPECTED_POLICY.major_latin
+    )
+    assert (
+        _find_required(major, f"{{{A_NS}}}ea").get("typeface")
+        == EXPECTED_POLICY.major_ea
+    )
+    assert (
+        _find_required(minor, f"{{{A_NS}}}latin").get("typeface")
+        == EXPECTED_POLICY.minor_latin
+    )
+    assert (
+        _find_required(minor, f"{{{A_NS}}}ea").get("typeface")
+        == EXPECTED_POLICY.minor_ea
+    )
 
     for script in EAST_ASIAN_SCRIPTS:
-        major_font = major.find(f"{{{A_NS}}}font[@script='{script}']")
+        major_font = _find_required(major, f"{{{A_NS}}}font[@script='{script}']")
         assert major_font.get("typeface") == EXPECTED_POLICY.major_ea
-        minor_font = minor.find(f"{{{A_NS}}}font[@script='{script}']")
+        minor_font = _find_required(minor, f"{{{A_NS}}}font[@script='{script}']")
         assert minor_font.get("typeface") == EXPECTED_POLICY.minor_ea
 
 
@@ -233,8 +263,11 @@ def test_cli_with_font_policy(
     assert exit_code == 0
 
     scheme = _get_font_scheme(pptx_path)
-    major = scheme.find(f"{{{A_NS}}}majorFont")
-    assert major.find(f"{{{A_NS}}}latin").get("typeface") == EXPECTED_POLICY.major_latin
+    major = _find_required(scheme, f"{{{A_NS}}}majorFont")
+    assert (
+        _find_required(major, f"{{{A_NS}}}latin").get("typeface")
+        == EXPECTED_POLICY.major_latin
+    )
 
 
 def test_cli_dry_run_with_font_policy(
