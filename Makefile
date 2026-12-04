@@ -77,7 +77,7 @@ mypy: build_dev ## Check Python types
 # --with-system keeps pip-licenses' own dependencies, which the application may share, in the check
 pip_licenses: build_dev ## Check licenses of Python dependencies
 	@echo -e "\033[36m$@\033[0m"
-	@./replace_fonts_dev pip-licenses --with-system --allow-only="Apache-2.0;Apache-2.0 OR BSD-2-Clause;BSD License;BSD-2-Clause;BSD-3-Clause;MIT;MIT License;MIT-CMU;Mozilla Public License 2.0 (MPL 2.0);PSF-2.0"
+	@./replace_fonts_dev pip-licenses --with-system --allow-only="Apache Software License;Apache-2.0;Apache-2.0 OR BSD-2-Clause;BSD License;BSD-2-Clause;BSD-3-Clause;MIT;MIT License;MIT-CMU;Mozilla Public License 2.0 (MPL 2.0);PSF-2.0"
 
 pytest: build_dev ## Run pytest
 	@echo -e "\033[36m$@\033[0m"

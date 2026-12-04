@@ -8,6 +8,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "lxml-stubs",
     "mypy",
     "pip-licenses",
     "ptpython",
