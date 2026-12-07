@@ -9,17 +9,11 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "lxml-stubs",
-    "mypy",
     "pip-licenses",
     "ptpython",
     "pytest",
+    "ty",
 ]
-
-[tool.mypy]
-python_version = "3.11"
-strict = true
-ignore_missing_imports = true
-show_error_codes = true
 
 [tool.pytest]
 addopts = ["-p", "no:cacheprovider", "-ra"]
@@ -52,6 +46,13 @@ select = [
     "S101",  # Use of assert in tests is expected
     "S108",  # Hardcoded temporary file paths in test patterns
 ]
+
+# Raised from the default "ignore": the first two keep checks that mypy's strict mode made,
+# and possibly-unresolved-reference catches names that may be unbound at runtime
+[tool.ty.rules]
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "error"
 
 [tool.uv]
 exclude-newer = "3 days"

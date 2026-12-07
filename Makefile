@@ -10,7 +10,7 @@ actionlint: ## Lint GitHub Actions workflow files
 	@echo -e "\033[36m$@\033[0m"
 	@./tools/actionlint.sh
 
-all: check_for_updates format lint update_uv_lock build_dev mypy pip_licenses pytest build dive trivy test ## Check for updates, format, lint, update uv.lock, build, scan image, check licenses, and test
+all: check_for_updates format lint update_uv_lock ty pip_licenses pytest build dive trivy test ## Check for updates, format, lint, update uv.lock, ty, check licenses, pytest, build, scan image, and test
 
 build: ## Build image 'shakiyam/replace_fonts' from Dockerfile
 	@echo -e "\033[36m$@\033[0m"
@@ -68,11 +68,6 @@ markdownlint: ## Lint Markdown files
 	@echo -e "\033[36m$@\033[0m"
 	@./tools/markdownlint-cli2.sh "*.md"
 
-mypy: build_dev ## Check Python types
-	@echo -e "\033[36m$@\033[0m"
-	@[[ -d .mypy_cache ]] || mkdir .mypy_cache
-	@./replace_fonts_dev mypy *.py test/*.py
-
 # Weak copyleft (e.g. MPL 2.0, LGPL) is allowed for unmodified dependencies;
 # --with-system keeps pip-licenses' own dependencies, which the application may share, in the check
 pip_licenses: build_dev ## Check licenses of Python dependencies
@@ -111,6 +106,10 @@ trivy: build ## Scan Docker image for vulnerabilities
 trivy_published: ## Scan published Docker image for vulnerabilities
 	@echo -e "\033[36m$@\033[0m"
 	@./tools/trivy.sh image --quiet --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --image-src remote ghcr.io/shakiyam/replace_fonts:latest | sed -n '/^Total:/,$$p'
+
+ty: build_dev ## Check Python types
+	@echo -e "\033[36m$@\033[0m"
+	@./replace_fonts_dev ty check *.py test/*.py
 
 # Exporting in the same recipe keeps requirements.txt, which pip installs without containers, in step with uv.lock
 update_uv_lock: ## Update uv.lock and export requirements.txt from it

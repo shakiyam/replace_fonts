@@ -40,7 +40,7 @@ make format
 make lint
 
 # Run Python type checking
-make mypy
+make ty
 
 # List all targets, including individual formatters and linters
 make help
@@ -92,7 +92,7 @@ The project uses `uv` to manage dependencies. Edit `pyproject.toml` to add/remov
 ## File Structure
 
 - **`tools/`**: Containerized development tool wrappers - project-independent tools using standalone Docker images or binaries
-- **`replace_fonts_dev`**: Wrapper script for project-dependent tools (mypy, pytest) using the replace_fonts_dev Docker image
+- **`replace_fonts_dev`**: Wrapper script for project-dependent tools (ty, pytest) using the replace_fonts_dev Docker image
 - **`test/`**: Test suite with sample PPTX files, test scripts, and expected log outputs
   - `test/original/`: Sample PPTX files for testing
   - `test/expected/`: Expected log outputs for verification
